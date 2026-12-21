@@ -1,0 +1,21 @@
+name: BMI checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  calculator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build with C++17
+        run: |
+          mkdir -p build
+          g++ -std=c++17 -Wall -Wextra -Wpedantic -Werror bmi.cpp -o build/bmi
+      - name: Check category boundaries and input handling
+        run: python3 -m unittest discover -s tests -v
