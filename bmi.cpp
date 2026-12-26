@@ -18,6 +18,25 @@ bool measurement(const std::string& line, double& value) {
     return input.eof();
 }
 
+bool readMeasurement(const char* argument, double& value, double minimum,
+                     std::string_view prompt, std::string_view error) {
+    std::string line;
+    for (;;) {
+        if (argument) {
+            line = argument;
+        } else {
+            std::cout << prompt << '\n';
+            if (!std::getline(std::cin, line)) {
+                std::cerr << "輸入未完成。\n";
+                return false;
+            }
+        }
+        if (measurement(line, value) && value >= minimum) return true;
+        std::cerr << error << '\n';
+        if (argument) return false;
+    }
+}
+
 std::string_view category(double bmi) {
     if (bmi < 18.5) return "Underweight";
     if (bmi < 25.0) return "Healthy weight";
@@ -56,39 +75,31 @@ void usage(std::ostream& out) {
 }  // namespace
 
 int main(int argc, char* argv[]) {
-    std::string weight, height;
     if (argc == 1) {
         std::cout << "成人 BMI 計算器（20 歲以上）\n"
                      "輸入 1 開始，輸入 0 離開\n";
-        std::string choice;
-        if (!std::getline(std::cin, choice) || choice == "0") return 0;
-        if (choice != "1") {
+        std::string line;
+        if (!std::getline(std::cin, line)) return 0;
+        std::istringstream menu(line);
+        std::string choice, extra;
+        if (!(menu >> choice) || (menu >> extra) || (choice != "0" && choice != "1")) {
             std::cerr << "請輸入 1 或 0。\n";
             return 1;
         }
-
-        std::cout << "請輸入體重（公斤）\n";
-        std::getline(std::cin, weight);
-        std::cout << "請輸入身高（公分）\n";
-        std::getline(std::cin, height);
+        if (choice == "0") return 0;
     } else if (argc == 2 && std::string_view(argv[1]) == "--help") {
         usage(std::cout);
         return 0;
-    } else if (argc == 3) {
-        weight = argv[1];
-        height = argv[2];
-    } else {
+    } else if (argc != 3) {
         usage(std::cerr);
         return 1;
     }
 
     double kg, cm;
-    if (!measurement(weight, kg)) {
-        std::cerr << "體重請輸入正數，單位為公斤 (kg)。\n";
-        return 1;
-    }
-    if (!measurement(height, cm) || cm < 10) {
-        std::cerr << "身高請以公分 (cm) 輸入，例如 170。\n";
+    if (!readMeasurement(argc == 3 ? argv[1] : nullptr, kg, 0, "請輸入體重（公斤）",
+                         "體重請輸入正數，單位為公斤 (kg)。") ||
+        !readMeasurement(argc == 3 ? argv[2] : nullptr, cm, 10, "請輸入身高（公分）",
+                         "身高請以公分 (cm) 輸入，例如 170。")) {
         return 1;
     }
 
