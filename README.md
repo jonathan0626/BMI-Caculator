@@ -28,6 +28,8 @@ build\bmi.exe
 
 Choose `1` to start or `0` to exit. Supply the numbers alone, without unit suffixes. The calculator rejects incomplete, nonfinite and nonpositive inputs. A height below 10 cm triggers a reminder to check the units.
 
+In the guided prompts, you can correct an invalid measurement without retyping the previous one. In command-line mode, invalid arguments return exit code 1 immediately, so scripts never have to answer a prompt.
+
 ## Reading the result
 
 BMI is weight in kilograms divided by the square of height in metres. The calculator uses the [CDC adult BMI categories](https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html) and classifies the unrounded result. It keeps extra digits when rounding would display a different category.

@@ -70,11 +70,26 @@ class CalculatorTests(unittest.TestCase):
 
     def test_exit_invalid_choice_and_incomplete_input(self):
         self.assertEqual(run(stdin="0\n").returncode, 0)
-        for stdin in ["2\n", "1\n", "1\n65\n"]:
+        for stdin in ["2\n", "1 0\n", "1\n", "1\n65\n", "1\n65\n1.7\n"]:
             with self.subTest(stdin=stdin):
                 result = run(stdin=stdin)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertNotIn("kg/m²", result.stdout)
+
+    def test_interactive_retries_only_the_invalid_field(self):
+        result = run(stdin=" 1 \n65kg\n65\n1.7\n-2\n170\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.count("請輸入體重"), 2)
+        self.assertEqual(result.stdout.count("請輸入身高"), 3)
+        self.assertEqual(result.stderr.count("(kg)"), 1)
+        self.assertEqual(result.stderr.count("(cm)"), 2)
+        self.assertTrue(result.stdout.endswith(run("65", "170").stdout))
+
+    def test_incomplete_weight_never_prompts_for_height(self):
+        result = run(stdin="1\n-1\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("身高", result.stdout)
+        self.assertNotIn("kg/m²", result.stdout)
 
     def test_help(self):
         result = run("--help")
